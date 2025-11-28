@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Solicitar Locação para {{ veiculo.marca }} {{ veiculo.modelo }}</h1>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Detalhes do Veículo</h5>
+            <p><strong>Placa:</strong> {{ veiculo.placa }}</p>
+            <p><strong>Ano:</strong> {{ veiculo.ano }}</p>
+            <p><strong>Valor da Diária:</strong> {{ veiculo.valor_diaria|currency }}</p>
+            <p><strong>Descrição:</strong> {{ veiculo.descricao or 'Nenhuma descrição disponível.' }}</p>
+        </div>
+    </div>
+    
+    <form method="POST">
+<form method="POST"><div class="form-group mb-3">
+            <label for="data_retirada" class="form-label">Data Retirada</label>
+            <input type="date" name="data_retirada" id="data_retirada" class="form-control" required>
+        </div>
+<div class="form-group mb-3">
+            <label for="data_devolucao" class="form-label">Data Devolução</label>
+            <input type="date" name="data_devolucao" id="data_devolucao" class="form-control" required>
+        </div>
+<button type="submit" class="btn btn-success">Solicitar Locação</button>
+    </form>
+</div>
+{% endblock %}

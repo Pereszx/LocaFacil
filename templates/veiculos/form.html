@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Veículo - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">{{ action }} Veículo</h1>
+    
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('veiculo.adicionar') if action == 'Adicionar' else url_for('veiculo.editar', id=veiculo.id) }}">
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="placa" class="form-label">Placa (Ex: ABC1234)</label>
+                        <input type="text" class="form-control" id="placa" name="placa" value="{{ veiculo.placa if veiculo else '' }}" required maxlength="7">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="marca" class="form-label">Marca</label>
+                        <input type="text" class="form-control" id="marca" name="marca" value="{{ veiculo.marca if veiculo else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="modelo" class="form-label">Modelo</label>
+                        <input type="text" class="form-control" id="modelo" name="modelo" value="{{ veiculo.modelo if veiculo else '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="ano" class="form-label">Ano</label>
+                        <input type="number" class="form-control" id="ano" name="ano" value="{{ veiculo.ano if veiculo else '' }}" required min="1900" max="2026">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="cor" class="form-label">Cor</label>
+                        <input type="text" class="form-control" id="cor" name="cor" value="{{ veiculo.cor if veiculo else '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="valor_diaria" class="form-label">Valor da Diária (R$)</label>
+                        <input type="text" class="form-control" id="valor_diaria" name="valor_diaria" value="{{ veiculo.valor_diaria | string | replace('.', ',') if veiculo else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="quilometragem" class="form-label">Quilometragem (km)</label>
+                        <input type="number" class="form-control" id="quilometragem" name="quilometragem" value="{{ veiculo.quilometragem if veiculo else 0 }}" required min="0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="combustivel" class="form-label">Combustível</label>
+                        <select class="form-select" id="combustivel" name="combustivel">
+                            {% set combustiveis = ['Gasolina', 'Etanol', 'Diesel', 'Flex', 'Elétrico'] %}
+                            {% for c in combustiveis %}
+                                <option value="{{ c }}" {% if veiculo and veiculo.combustivel == c %}selected{% endif %}>{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">Descrição (Opcional)</label>
+                    <textarea class="form-control" id="descricao" name="descricao" rows="3">{{ veiculo.descricao if veiculo else '' }}</textarea>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="is_adaptado" name="is_adaptado" {% if veiculo and veiculo.is_adaptado %}checked{% endif %}>
+                    <label class="form-check-label" for="is_adaptado">Veículo Adaptado (PCD)</label>
+                </div>
+
+                <div id="adaptacoes-container" class="mb-3" style="{% if not veiculo or not veiculo.is_adaptado %}display: none;{% endif %} border: 1px solid #ccc; padding: 15px; border-radius: 5px;">
+                    <label class="form-label">Adaptações Disponíveis:</label>
+                    <div class="row">
+                        {% for adaptacao in adaptacoes %}
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="adaptacao_{{ adaptacao.id }}" name="adaptacoes" value="{{ adaptacao.id }}"
+                                        {% if veiculo and adaptacao in veiculo.adaptacoes %}checked{% endif %}>
+                                    <label class="form-check-label" for="adaptacao_{{ adaptacao.id }}">{{ adaptacao.tipo_adaptacao }}</label>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p>Nenhuma adaptação cadastrada.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                {% if action == 'Editar' %}
+                <div class="mb-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        {% set status_options = ['Disponível', 'Alugado', 'Manutenção', 'Inativo'] %}
+                        {% for s in status_options %}
+                            <option value="{{ s }}" {% if veiculo and veiculo.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Salvar Veículo</button>
+                    <a href="{{ url_for('veiculo.listar_admin') }}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('is_adaptado').addEventListener('change', function() {
+        var container = document.getElementById('adaptacoes-container');
+        container.style.display = this.checked ? 'block' : 'none';
+    });
+</script>
+{% endblock %}

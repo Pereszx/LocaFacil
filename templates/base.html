@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LocaFácil - Sistema de Locadora de Veículos com opções adaptadas para PCD">
+    <title>{% block title %}LocaFácil - Locadora de Veículos{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navegação -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{{ url_for('main.index') }}">
+                    <h1><img src="/static/img/logo.png" width="230px" height="120px" alt=""></h1>
+                </a>
+            </div>
+            
+            <ul class="navbar-menu">
+                <li><a href="{{ url_for('main.index') }}">Início</a></li>
+                <li><a href="{{ url_for('veiculo.listar') }}">Veículos</a></li>
+                <li><a href="{{ url_for('veiculo.filtrar_pcd') }}">Veículos Adaptados</a></li>
+                <li><a href="{{ url_for('main.sobre') }}">Sobre</a></li>
+                <li><a href="{{ url_for('main.contato') }}">Contato</a></li>
+                
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin() %}
+                        <li><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                    {% endif %}
+                    
+                    {% if current_user.is_cliente() %}
+                        <li><a href="{{ url_for('locacao.minhas_locacoes') }}">Minhas Locações</a></li>
+                    {% endif %}
+                    
+                    {% if current_user.is_funcionario() %}
+                        <li><a href="{{ url_for('locacao.listar_todas') }}">Gerenciar</a></li>
+                    {% endif %}
+                    
+                    {% if current_user.is_admin() or current_user.is_funcionario() %}
+                        <li><a href="{{ url_for('fipe.consulta') }}">Consulta FIPE</a></li>
+                    {% endif %}
+                    
+                    <li class="user-menu">
+                        <span>👤 {{ current_user.nome }}</span>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">Sair</a>
+                    </li>
+                {% else %}
+                    <li><a href="{{ url_for('auth.login') }}" class="btn btn-primary">Entrar</a></li>
+                    <li><a href="{{ url_for('auth.register') }}" class="btn btn-success">Cadastrar</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Mensagens Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>LocaFácil</h3>
+                    <p>Sistema de locadora de veículos com opções adaptadas para pessoas com deficiência.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="{{ url_for('main.index') }}">Início</a></li>
+                        <li><a href="{{ url_for('veiculo.listar') }}">Veículos</a></li>
+                        <li><a href="{{ url_for('veiculo.filtrar_pcd') }}">Veículos Adaptados</a></li>
+                        <li><a href="{{ url_for('main.sobre') }}">Sobre</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contato</h3>
+                    <p> contato@locafacil.com</p>
+                    <p> (11) 1234-5678</p>
+                    <p> São Paulo, SP</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 LocaFácil. Todos os direitos reservados.</p>
+                <p>Desenvolvido com arquitetura MVC - Flask + SQLAlchemy</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

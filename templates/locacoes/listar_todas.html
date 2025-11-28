@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Locações - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">Gerenciar Locações</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h2 class="card-title"><i class="fas fa-exclamation-triangle"></i> Locações Pendentes de Aprovação ({{ locacoes_pendentes|length }})</h2>
+        </div>
+        
+        {% if locacoes_pendentes %}
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Veículo</th>
+                    <th>Retirada</th>
+                    <th>Devolução</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loc in locacoes_pendentes %}
+                <tr>
+                    <td>{{ loc.id }}</td>
+                    <td>{{ loc.cliente.usuario.nome }}</td>
+                    <td>{{ loc.veiculo.marca }} {{ loc.veiculo.modelo }} ({{ loc.veiculo.placa }})</td>
+                    <td>{{ loc.data_retirada|date }}</td>
+                    <td>{{ loc.data_devolucao_prevista|date }}</td>
+                    <td>{{ loc.valor_total_previsto|currency }}</td>
+                    <td>
+
+                        <form method="POST" action="{{ url_for('locacao.aprovar', id=loc.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Tem certeza que deseja APROVAR esta locação?');">Aprovar</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('locacao.rejeitar', id=loc.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza que deseja REJEITAR esta locação?');">Rejeitar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="card-body">
+            <p class="text-muted">Nenhuma locação pendente no momento.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+            <h2 class="card-title">Todas as Locações</h2>
+        </div>
+        
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Veículo</th>
+                    <th>Status</th>
+                    <th>Retirada</th>
+                    <th>Devolução</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loc in locacoes %}
+                <tr>
+                    <td>{{ loc.id }}</td>
+                    <td>{{ loc.cliente.usuario.nome }}</td>
+                    <td>{{ loc.veiculo.marca }} {{ loc.veiculo.modelo }} ({{ loc.veiculo.placa }})</td>
+                    <td>
+                        <span class="badge bg-{{ loc.status|lower }}">{{ loc.status }}</span>
+                    </td>
+                    <td>{{ loc.data_retirada|date }}</td>
+                    <td>{{ loc.data_devolucao_prevista|date }}</td>
+                    <td>{{ loc.valor_total_previsto|currency }}</td>
+                    <td>
+
+                        {% if loc.status == 'Ativa' %}
+                            <a href="{{ url_for('locacao.finalizar', id=loc.id) }}" class="btn btn-sm btn-warning">Finalizar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

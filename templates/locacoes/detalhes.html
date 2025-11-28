@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes da Locação - {{ locacao.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">Detalhes da Locação #{{ locacao.id }}</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Informações da Locação</h2>
+        </div>
+        <div class="card-body">
+            <p><strong>Status:</strong> <span class="badge bg-{{ locacao.status|lower }}">{{ locacao.status }}</span></p>
+            <p><strong>Cliente:</strong> {{ locacao.cliente.usuario.nome }}</p>
+            <p><strong>Veículo:</strong> {{ locacao.veiculo.marca }} {{ locacao.veiculo.modelo }} ({{ locacao.veiculo.placa }})</p>
+            <p><strong>Data de Retirada:</strong> {{ locacao.data_retirada|date }}</p>
+            <p><strong>Data de Devolução Prevista:</strong> {{ locacao.data_devolucao_prevista|date }}</p>
+            <p><strong>Valor da Diária:</strong> {{ locacao.valor_diaria|currency }}</p>
+            <p><strong>Valor Total Previsto:</strong> {{ locacao.valor_total_previsto|currency }}</p>
+            {% if locacao.data_devolucao_real %}
+            <p><strong>Data de Devolução Real:</strong> {{ locacao.data_devolucao_real|date }}</p>
+            <p><strong>Valor Total Real:</strong> {{ locacao.valor_total_real|currency }}</p>
+            <p><strong>Quilometragem Inicial:</strong> {{ locacao.quilometragem_inicial }} km</p>
+            <p><strong>Quilometragem Final:</strong> {{ locacao.quilometragem_final }} km</p>
+            {% endif %}
+            <a href="{{ url_for('locacao.listar_todas') }}" class="btn btn-primary">Voltar</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

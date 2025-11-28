@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">Dashboard Administrativo</h1>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Total de Usuários</h3>
+            <p style="font-size: 2rem; font-weight: bold;">{{ stats.total_usuarios }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Total de Veículos</h3>
+            <p style="font-size: 2rem; font-weight: bold;">{{ stats.total_veiculos }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Veículos Disponíveis</h3>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--success-color);">{{ stats.veiculos_disponiveis }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Locações Pendentes</h3>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--warning-color);">{{ stats.locacoes_pendentes }}</p>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem;">
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Locações Ativas</h3>
+            <p style="font-size: 2rem; font-weight: bold;">{{ stats.locacoes_ativas }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Receita Recebida</h3>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--success-color);">{{ stats.receita_recebida|currency }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Receita Prevista</h3>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--info-color);">{{ stats.receita_prevista|currency }}</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: var(--primary-color);">Multas Pendentes</h3>
+            <p style="font-size: 2rem; font-weight: bold; color: var(--danger-color);">{{ stats.multas_pendentes|currency }}</p>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <h2 style="margin-bottom: 1rem;">Ações Rápidas</h2>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{{ url_for('admin.listar_usuarios') }}" class="btn btn-primary">Gerenciar Usuários</a>
+            <a href="{{ url_for('veiculo.listar_admin') }}" class="btn btn-primary">Gerenciar Veículos</a>
+            <a href="{{ url_for('locacao.listar_todas') }}" class="btn btn-primary">Gerenciar Locações</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

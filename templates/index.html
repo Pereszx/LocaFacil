@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}LocaFácil - Locadora de Veículos{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1> Bem-vindo à LocaFácil</h1>
+        <p>Alugue veículos de forma rápida e segura, com opções adaptadas para pessoas com deficiência</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <a href="{{ url_for('veiculo.listar') }}" class="btn btn-success" style="font-size: 1.1rem; padding: 0.75rem 2rem;">Ver Veículos Disponíveis</a>
+            <a href="{{ url_for('veiculo.filtrar_pcd') }}" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.75rem 2rem;">♿ Veículos Adaptados</a>
+        </div>
+    </div>
+</section>
+
+<!-- Destaques -->
+<div class="container">
+    <section style="margin: 3rem 0;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--dark-color);">Veículos em Destaque</h2>
+        
+        {% if veiculos_destaque %}
+            <div class="vehicles-grid">
+                {% for veiculo in veiculos_destaque %}
+                <div class="vehicle-card">
+                    {% set fotos = veiculo.midias | selectattr('tipo', 'equalto', 'foto') | list %}
+                    {% if fotos %}
+                        <div id="carousel-destaque-{{ veiculo.id }}" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                {% for midia in fotos %}
+                                    <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                        <img src="{{ url_for('veiculo.visualizar_midia', midia_id=midia.id) }}" class="d-block w-100" alt="Foto {{ loop.index }}">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-destaque-{{ veiculo.id }}" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#carousel-destaque-{{ veiculo.id }}" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="vehicle-image">
+                            🚗
+                        </div>
+                    {% endif %}
+                    <div class="vehicle-info">
+                        <h3 class="vehicle-title">{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
+                        <p class="vehicle-details">
+                             {{ veiculo.ano }} |  {{ veiculo.cor }} |  {{ veiculo.combustivel }}
+                        </p>
+                        
+                        <div style="margin-bottom: 1rem;">
+                            {% if veiculo.is_adaptado %}
+                                <span class="vehicle-badge badge-adaptado">♿ Adaptado</span>
+                            {% endif %}
+                            <span class="vehicle-badge badge-disponivel">✓ Disponível</span>
+                        </div>
+                        
+                        <p class="vehicle-price">{{ veiculo.valor_diaria|currency }}/dia</p>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('veiculo.detalhes', id=veiculo.id) }}" class="btn btn-primary" style="flex: 1;">Ver Detalhes</a>
+                            {% if current_user.is_authenticated and current_user.is_cliente() %}
+                                <a href="{{ url_for('locacao.solicitar', veiculo_id=veiculo.id) }}" class="btn btn-success" style="flex: 1;">Alugar</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <p style="text-align: center; color: var(--secondary-color);">Nenhum veículo disponível no momento.</p>
+            </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{{ url_for('veiculo.listar') }}" class="btn btn-primary">Ver Todos os Veículos</a>
+        </div>
+    </section>
+    
+    <!-- Diferenciais -->
+    <section style="margin: 3rem 0;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: var(--dark-color);">Por que escolher a LocaFácil?</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">♿</div>
+                <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">Veículos Adaptados</h3>
+                <p>Opções especiais para pessoas com deficiência, com rampas, elevadores e controles adaptados.</p>
+            </div>
+            
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">💰</div>
+                <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">Preços Justos</h3>
+                <p>Tarifas competitivas e transparentes, sem taxas ocultas ou surpresas.</p>
+            </div>
+            
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🔒</div>
+                <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">Segurança</h3>
+                <p>Todos os veículos passam por manutenção regular e inspeção rigorosa.</p>
+            </div>
+            
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+                <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">Processo Rápido</h3>
+                <p>Locação simplificada com aprovação rápida e retirada ágil do veículo.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

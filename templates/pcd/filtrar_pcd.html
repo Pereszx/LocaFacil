@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Veículos Adaptados - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+            <h1 class="card-title">♿ Filtrar Veículos Adaptados para PCD</h1>
+            <p style="margin-top: 0.5rem; color: var(--secondary-color);">Encontre o veículo ideal com as adaptações que você precisa</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('veiculo.filtrar_pcd') }}">
+            <div class="form-group">
+                <label class="form-label">Selecione o tipo de adaptação necessária:</label>
+                <select class="form-control" name="tipo_deficiencia" required>
+                    <option value="">Escolha uma adaptação...</option>
+                    {% for adaptacao in adaptacoes %}
+                        <option value="{{ adaptacao.tipo_adaptacao }}" {% if selecionado == adaptacao.tipo_adaptacao %}selected{% endif %}>
+                            {{ adaptacao.tipo_adaptacao }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">🔍 Buscar Veículos</button>
+        </form>
+    </div>
+    
+    {% if veiculos %}
+        <h2 style="margin: 2rem 0 1rem; color: var(--dark-color);">Veículos Encontrados ({{ veiculos|length }})</h2>
+        
+        <div class="vehicles-grid">
+            {% for veiculo in veiculos %}
+            <div class="vehicle-card">
+                <div class="vehicle-image">
+                    🚗
+                </div>
+                <div class="vehicle-info">
+                    <h3 class="vehicle-title">{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
+                    <p class="vehicle-details">
+                        📅 {{ veiculo.ano }} | 🎨 {{ veiculo.cor }} | ⛽ {{ veiculo.combustivel }}
+                    </p>
+                    
+                    <div style="margin: 1rem 0;">
+                        <strong>Adaptações:</strong>
+                        <div style="margin-top: 0.5rem;">
+                            {% for adaptacao in veiculo.adaptacoes %}
+                                <span class="vehicle-badge badge-adaptado">{{ adaptacao.tipo_adaptacao }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <p class="vehicle-price">{{ veiculo.valor_diaria|currency }}/dia</p>
+                    
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('veiculo.detalhes', id=veiculo.id) }}" class="btn btn-primary" style="flex: 1;">Ver Detalhes</a>
+                        {% if current_user.is_authenticated and current_user.is_cliente() %}
+                            <a href="{{ url_for('locacao.solicitar', veiculo_id=veiculo.id) }}" class="btn btn-success" style="flex: 1;">Alugar</a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-success" style="flex: 1;">Login para Alugar</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% elif selecionado %}
+        <div class="card">
+            <p style="text-align: center; color: var(--secondary-color); padding: 2rem;">
+                Nenhum veículo disponível com a adaptação selecionada no momento.<br>
+                Por favor, tente outra opção ou entre em contato conosco.
+            </p>
+        </div>
+    {% endif %}
+    
+    <!-- Informações sobre adaptações -->
+    <div class="card">
+        <h2 style="color: var(--primary-color); margin-bottom: 1rem;">Tipos de Adaptações Disponíveis</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+            {% for adaptacao in adaptacoes %}
+            <div style="padding: 1rem; background: var(--light-color); border-radius: 0.375rem;">
+                <h3 style="color: var(--dark-color); margin-bottom: 0.5rem;">{{ adaptacao.tipo_adaptacao }}</h3>
+                <p style="color: var(--secondary-color);">{{ adaptacao.descricao }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2 style="color: var(--primary-color); margin-bottom: 1rem;">Precisa de Ajuda?</h2>
+        <p>Nossa equipe está pronta para ajudá-lo a encontrar o veículo adaptado perfeito para suas necessidades.</p>
+        <p style="margin-top: 1rem;">
+            <a href="{{ url_for('main.contato') }}" class="btn btn-primary">Entre em Contato</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

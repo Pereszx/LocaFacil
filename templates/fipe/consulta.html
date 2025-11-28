@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta Tabela FIPE - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">Consulta Tabela FIPE</h1>
+    
+    <div class="alert alert-info" role="alert">
+        <strong>Atenção:</strong> Esta funcionalidade usa a API FIPE da fipe.online. Por favor, configure a variável <code>FIPE_API_KEY</code> (Token de Assinatura) no arquivo <code>controllers/fipe_controller.py</code>.
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Selecione o Veículo</h5>
+            
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="tipo_veiculo" class="form-label">Tipo de Veículo</label>
+                    <select id="tipo_veiculo" class="form-select">
+                        <option value="">Selecione...</option>
+                        {% for tipo in tipos_veiculos %}
+                            <option value="{{ tipo.id }}">{{ tipo.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="marca" class="form-label">Marca</label>
+                    <select id="marca" class="form-select" disabled>
+                        <option value="">Aguardando Tipo...</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="modelo" class="form-label">Modelo</label>
+                    <select id="modelo" class="form-select" disabled>
+                        <option value="">Aguardando Marca...</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="ano" class="form-label">Ano/Combustível</label>
+                    <select id="ano" class="form-select" disabled>
+                        <option value="">Aguardando Modelo...</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <button id="consultar_fipe" class="btn btn-success" disabled>Consultar Valor FIPE</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card" id="resultado_fipe" style="display: none;">
+        <div class="card-header">
+            <h5 class="card-title">Resultado da Consulta FIPE</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th>Marca</th>
+                    <td id="res_marca"></td>
+                </tr>
+                <tr>
+                    <th>Modelo</th>
+                    <td id="res_modelo"></td>
+                </tr>
+                <tr>
+                    <th>Ano/Combustível</th>
+                    <td id="res_ano"></td>
+                </tr>
+                <tr>
+                    <th>Código FIPE</th>
+                    <td id="res_fipe_codigo"></td>
+                </tr>
+                <tr>
+                    <th>Mês de Referência</th>
+                    <td id="res_mes_referencia"></td>
+                </tr>
+                <tr>
+                    <th>Valor FIPE</th>
+                    <td id="res_preco" class="fs-4 text-success"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const tipoVeiculoSelect = document.getElementById('tipo_veiculo');
+    const marcaSelect = document.getElementById('marca');
+    const modeloSelect = document.getElementById('modelo');
+    const anoSelect = document.getElementById('ano');
+    const consultarButton = document.getElementById('consultar_fipe');
+    const resultadoDiv = document.getElementById('resultado_fipe');
+
+    function resetSelect(selectElement, defaultText, disable = true) {
+        selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+        selectElement.disabled = disable;
+    }
+
+    function enableConsultar() {
+        consultarButton.disabled = !(tipoVeiculoSelect.value && marcaSelect.value && modeloSelect.value && anoSelect.value);
+    }
+
+    // 1. Seleção do Tipo de Veículo
+    tipoVeiculoSelect.addEventListener('change', function() {
+        resetSelect(marcaSelect, 'Carregando Marcas...');
+        resetSelect(modeloSelect, 'Aguardando Marca...');
+        resetSelect(anoSelect, 'Aguardando Modelo...');
+        resultadoDiv.style.display = 'none';
+        enableConsultar();
+
+        const tipo = this.value;
+        if (tipo) {
+            fetch(`/fipe/marcas/${tipo}`)
+                .then(response => response.json())
+                .then(data => {
+                    resetSelect(marcaSelect, 'Selecione a Marca', false);
+                    if (data.error) {
+                        alert(data.error);
+                        resetSelect(marcaSelect, 'Erro ao carregar Marcas', true);
+                        return;
+                    }
+                    data.forEach(item => {
+                        const option = new Option(item.name, item.id);
+                        marcaSelect.add(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar marcas:', error);
+                    resetSelect(marcaSelect, 'Erro ao carregar Marcas', true);
+                });
+        } else {
+            resetSelect(marcaSelect, 'Aguardando Tipo...');
+        }
+    });
+
+    // 2. Seleção da Marca
+    marcaSelect.addEventListener('change', function() {
+        resetSelect(modeloSelect, 'Carregando Modelos...');
+        resetSelect(anoSelect, 'Aguardando Modelo...');
+        resultadoDiv.style.display = 'none';
+        enableConsultar();
+
+        const tipo = tipoVeiculoSelect.value;
+        const marcaId = this.value;
+        if (marcaId) {
+            fetch(`/fipe/modelos/${tipo}/${marcaId}`)
+                .then(response => response.json())
+                .then(data => {
+                    resetSelect(modeloSelect, 'Selecione o Modelo', false);
+                    if (data.error) {
+                        alert(data.error);
+                        resetSelect(modeloSelect, 'Erro ao carregar Modelos', true);
+                        return;
+                    }
+                    data.forEach(item => {
+                        const option = new Option(item.name, item.id_modelo); // Mantido o id_modelo para compatibilidade com o backend, que mapeia 'code' para 'id_modelo'
+                        modeloSelect.add(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar modelos:', error);
+                    resetSelect(modeloSelect, 'Erro ao carregar Modelos', true);
+                });
+        } else {
+            resetSelect(modeloSelect, 'Aguardando Marca...');
+        }
+    });
+
+    // 3. Seleção do Modelo
+    modeloSelect.addEventListener('change', function() {
+        resetSelect(anoSelect, 'Carregando Anos...');
+        resultadoDiv.style.display = 'none';
+        enableConsultar();
+
+        const tipo = tipoVeiculoSelect.value;
+        const marcaId = marcaSelect.value;
+        const modeloId = this.value;
+        if (modeloId) {
+            fetch(`/fipe/anos/${tipo}/${marcaId}/${modeloId}`)
+                .then(response => response.json())
+                .then(data => {
+                    resetSelect(anoSelect, 'Selecione o Ano/Combustível', false);
+                    if (data.error) {
+                        alert(data.error);
+                        resetSelect(anoSelect, 'Erro ao carregar Anos', true);
+                        return;
+                    }
+                    data.forEach(item => {
+                        // O valor da option deve ser o id_modelo_ano (ex: 1985-1)
+                        const option = new Option(item.name, item.id); // A nova API retorna 'code' que é o id_modelo_ano, mas o backend mapeia para 'id'
+                        anoSelect.add(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar anos:', error);
+                    resetSelect(anoSelect, 'Erro ao carregar Anos', true);
+                });
+        } else {
+            resetSelect(anoSelect, 'Aguardando Modelo...');
+        }
+    });
+
+    // 4. Seleção do Ano/Combustível
+    anoSelect.addEventListener('change', function() {
+        resultadoDiv.style.display = 'none';
+        enableConsultar();
+    });
+
+    // 5. Consulta Final
+    consultarButton.addEventListener('click', function() {
+        const tipo = tipoVeiculoSelect.value;
+        const marcaId = marcaSelect.value;
+        const modeloId = modeloSelect.value;
+        const anoId = anoSelect.value;
+
+        if (tipo && marcaId && modeloId && anoId) {
+            consultarButton.disabled = true;
+            consultarButton.textContent = 'Consultando...';
+            resultadoDiv.style.display = 'none';
+
+            fetch(`/fipe/valor/${tipo}/${marcaId}/${modeloId}/${anoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    consultarButton.textContent = 'Consultar Valor FIPE';
+                    consultarButton.disabled = false;
+
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    
+                    // Preencher a tabela de resultados
+                    document.getElementById('res_marca').textContent = data.marca;
+                    document.getElementById('res_modelo').textContent = data.modelo;
+                    document.getElementById('res_ano').textContent = data.ano + ' ' + data.combustivel;
+                    document.getElementById('res_fipe_codigo').textContent = data.fipe_codigo;
+                    document.getElementById('res_mes_referencia').textContent = data.mes_referencia || 'Não Informado'; // A API de exemplo não tem mes_referencia, mas é bom ter
+                    document.getElementById('res_preco').textContent = data.preco;
+                    
+                    resultadoDiv.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar valor FIPE:', error);
+                    consultarButton.textContent = 'Consultar Valor FIPE';
+                    consultarButton.disabled = false;
+                    alert('Erro ao realizar a consulta FIPE. Verifique a chave da API.');
+                });
+        }
+    });
+</script>
+{% endblock %}

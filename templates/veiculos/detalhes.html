@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Veículo - {{ veiculo.marca }} {{ veiculo.modelo }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">{{ veiculo.marca }} {{ veiculo.modelo }}</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                {% set fotos = veiculo.midias | selectattr('tipo', 'equalto', 'foto') | list %}
+                {% if fotos %}
+                    <div id="carouselFotos" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for midia in fotos %}
+                                <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                    <img src="{{ url_for('veiculo.visualizar_midia', midia_id=midia.id) }}" class="d-block w-100 card-img-top" alt="Foto {{ loop.index }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselFotos" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselFotos" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                {% else %}
+                    <img src="https://via.placeholder.com/600x400?text=Sem+Foto" class="card-img-top" alt="Foto do Veículo">
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title">Solicitar Locação</h5>
+                    <p class="card-text">Interessado neste veículo? Clique abaixo para solicitar uma locação.</p>
+                    {% if current_user.is_authenticated and current_user.is_cliente() %}
+                        <a href="{{ url_for('locacao.solicitar', veiculo_id=veiculo.id) }}" class="btn btn-primary">Solicitar Locação</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Faça Login para Solicitar</a>
+                    {% endif %}
+                </div>
+                
+                {% if current_user.is_authenticated and (current_user.is_admin() or current_user.is_funcionario()) %}
+                <div class="card-body border-top">
+                    <h5 class="card-title">Gerenciamento de Mídia (Admin/Funcionário)</h5>
+                    
+                    <form method="POST" action="{{ url_for('veiculo.upload_midia', veiculo_id=veiculo.id) }}" enctype="multipart/form-data" class="mb-3">
+                        <label for="arquivo" class="form-label">Upload de Mídia:</label>
+                        <div class="input-group">
+                            <input type="file" class="form-control" name="arquivo" id="arquivo" required>
+                            <select class="form-select" name="tipo_midia" required>
+                                <option value="" disabled selected>Selecione o Tipo</option>
+                                <option value="foto">Foto (JPG, PNG, GIF)</option>
+                                <option value="documento">Documento (PDF)</option>
+                            </select>
+                            <button class="btn btn-outline-secondary" type="submit">Upload</button>
+                        </div>
+                    </form>
+                    
+                    <h6 class="mt-4">Mídias Existentes</h6>
+                    <ul class="list-group">
+                        {% for midia in veiculo.midias %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ midia.tipo.capitalize() }}: {{ midia.caminho_arquivo }}
+                                {% if midia.tipo == 'documento' %}
+                                    <a href="{{ url_for('veiculo.download_documento', veiculo_id=veiculo.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-download"></i> Baixar
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('veiculo.visualizar_midia', midia_id=midia.id) }}" target="_blank" class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-eye"></i> Visualizar
+                                    </a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title">Informações Gerais</h2>
+                    <p><strong>Placa:</strong> {{ veiculo.placa }}</p>
+                    <p><strong>Ano:</strong> {{ veiculo.ano }}</p>
+                    <p><strong>Cor:</strong> {{ veiculo.cor }}</p>
+                    <p><strong>Combustível:</strong> {{ veiculo.combustivel }}</p>
+                    <p><strong>Portas:</strong> {{ veiculo.numero_portas }}</p>
+                    <p><strong>Passageiros:</strong> {{ veiculo.capacidade_passageiros }}</p>
+                    <p><strong>Quilometragem:</strong> {{ veiculo.quilometragem|int }} km</p>
+                    <p><strong>Status:</strong> <span class="vehicle-badge badge-{{ veiculo.status|lower }}">{{ veiculo.status }}</span></p>
+                    <p><strong>Valor da Diária:</strong> <span class="price">{{ veiculo.valor_diaria|currency }}</span></p>
+                    
+                    {% if veiculo.is_adaptado %}
+                        <p><strong>Veículo Adaptado (PCD):</strong> Sim</p>
+                        <p><strong>Adaptações:</strong> {{ veiculo.get_adaptacoes_lista() }}</p>
+                    {% endif %}
+                    
+                    {% set documentos = veiculo.midias | selectattr('tipo', 'equalto', 'documento') | list %}
+                    {% if documentos %}
+                        <h3 style="margin-top: 1.5rem;">Documentação</h3>
+                        <ul class="list-group mb-3">
+                            {% for doc in documentos %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Documento {{ loop.index }} (PDF)
+                                    {% if current_user.is_authenticated %}
+                                        <a href="{{ url_for('veiculo.download_documento', veiculo_id=veiculo.id) }}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-download"></i> Baixar
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">Faça login para baixar</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    
+                    <h3 style="margin-top: 1.5rem;">Descrição</h3>
+                    <p>{{ veiculo.descricao or 'Nenhuma descrição disponível.' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

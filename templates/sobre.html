@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Sobre - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+            <h1 class="card-title">Sobre a LocaFácil</h1>
+        </div>
+        
+        <div style="line-height: 1.8;">
+            <h2 style="color: var(--primary-color); margin-top: 1.5rem;">Quem Somos</h2>
+            <p>A <strong>LocaFácil</strong> é uma locadora de veículos comprometida em oferecer soluções de mobilidade para todos, incluindo pessoas com deficiência. Fundada em 2020, nossa missão é tornar o aluguel de veículos acessível, seguro e conveniente.</p>
+            
+            <h2 style="color: var(--primary-color); margin-top: 1.5rem;">Nossa Missão</h2>
+            <p>Proporcionar mobilidade com qualidade e acessibilidade, oferecendo veículos adaptados e serviços especializados para pessoas com deficiência, garantindo autonomia e independência.</p>
+            
+            <h2 style="color: var(--primary-color); margin-top: 1.5rem;">Diferenciais</h2>
+            <ul style="margin-left: 2rem;">
+                <li>Frota moderna e bem mantida</li>
+                <li>Veículos adaptados com tecnologia de ponta</li>
+                <li>Equipe treinada para atendimento especializado</li>
+                <li>Processo de locação simplificado</li>
+                <li>Preços competitivos e transparentes</li>
+                <li>Seguros completos inclusos</li>
+            </ul>
+            
+            <h2 style="color: var(--primary-color); margin-top: 1.5rem;">Acessibilidade</h2>
+            <p>Oferecemos diversos tipos de adaptações em nossos veículos:</p>
+            <ul style="margin-left: 2rem;">
+                <li><strong>Rampas de acesso:</strong> Para cadeiras de rodas</li>
+                <li><strong>Elevadores automáticos:</strong> Facilitam o embarque</li>
+                <li><strong>Controles manuais:</strong> Acelerador e freio adaptados</li>
+                <li><strong>Direção hidráulica adaptada:</strong> Para pessoas com mobilidade reduzida</li>
+                <li><strong>Espaço ampliado:</strong> Maior conforto interno</li>
+            </ul>
+            
+            <h2 style="color: var(--primary-color); margin-top: 1.5rem;">Contato</h2>
+            <p>Entre em contato conosco para mais informações ou para agendar uma visita!</p>
+            <p><a href="{{ url_for('main.contato') }}" class="btn btn-primary">Fale Conosco</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

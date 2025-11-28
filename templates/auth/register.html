@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="max-width: 600px; margin: 3rem auto;">
+        <div class="card-header">
+            <h1 class="card-title" style="text-align: center;">📝 Cadastro de Cliente</h1>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="form-group">
+                <label class="form-label">Nome Completo *</label>
+                <input type="text" class="form-control" name="nome" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">CPF *</label>
+                <input type="text" class="form-control" name="cpf" maxlength="14" required onkeyup="formatCPF(this)">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Telefone</label>
+                <input type="tel" class="form-control" name="telefone" maxlength="15" onkeyup="formatPhone(this)">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Senha *</label>
+                <input type="password" class="form-control" name="password" required minlength="6">
+                <small style="color: var(--secondary-color);">Mínimo 6 caracteres</small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Confirmar Senha *</label>
+                <input type="password" class="form-control" name="password_confirm" required minlength="6">
+            </div>
+            
+            <div class="form-check" style="margin-bottom: 1rem;">
+                <input type="checkbox" id="is_pcd" name="is_pcd">
+                <label for="is_pcd">Sou pessoa com deficiência (PCD)</label>
+            </div>
+            
+            <button type="submit" class="btn btn-success" style="width: 100%; padding: 0.75rem;">Cadastrar</button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; text-align: center; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <p>Já tem uma conta? <a href="{{ url_for('auth.login') }}" style="color: var(--primary-color); font-weight: 600;">Faça login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

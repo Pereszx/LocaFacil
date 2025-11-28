@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Finalizar Locação #{{ locacao.id }} - LocaFácil{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin: 2rem 0;">Finalizar Locação #{{ locacao.id }}</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">Detalhes da Locação</h2>
+            <p><strong>Cliente:</strong> {{ locacao.cliente.usuario.nome }}</p>
+            <p><strong>Veículo:</strong> {{ locacao.veiculo.marca }} {{ locacao.veiculo.modelo }} ({{ locacao.veiculo.placa }})</p>
+            <p><strong>Retirada Prevista:</strong> {{ locacao.data_retirada|date }}</p>
+            <p><strong>Devolução Prevista:</strong> {{ locacao.data_devolucao_prevista|date }}</p>
+            <p><strong>Quilometragem Inicial:</strong> {{ locacao.quilometragem_inicial }} km</p>
+            
+            <h2 class="card-title mt-4">Finalizar</h2>
+            <form method="POST" action="{{ url_for('locacao.finalizar', id=locacao.id) }}">
+                <div class="mb-3">
+                    <label for="quilometragem_final" class="form-label">Quilometragem Final (km)</label>
+                    <input type="number" class="form-control" id="quilometragem_final" name="quilometragem_final" required min="{{ locacao.quilometragem_inicial }}">
+                    <div class="form-text">A quilometragem final deve ser maior ou igual à inicial.</div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Confirma a finalização desta locação?');">Finalizar Locação</button>
+                    <a href="{{ url_for('locacao.listar_todas') }}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
